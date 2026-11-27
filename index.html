@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-version="1.1">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
-    <title>马了个马 · 试玩版</title>
+    <title>马了个马 · V1.1</title>
     <style>
       html,
       body {
@@ -27,6 +27,11 @@
         touch-action: none;
         box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
       }
+      @supports (height: 100dvh) {
+        #stage { height: 100dvh; }
+        #game { width: min(100vw, 56.22dvh); height: min(177.87vw, 100dvh); }
+      }
+      #perf-hud { position: absolute; top: max(8px, env(safe-area-inset-top)); left: 8px; z-index: 1; pointer-events: none; padding: 4px 8px; color: #fff; background: #16210f; border-radius: 4px; font: 12px monospace; }
       #tip {
         position: fixed;
         left: 50%;
@@ -40,9 +45,9 @@
     </style>
   </head>
   <body>
-    <div id="stage"><canvas id="game"></canvas></div>
-    <div id="tip">双击本文件即可游玩 · 原创美术素材 v3 已接入 · 双击即玩</div>
-    <script src="./assets/manifest.js"></script>
-    <script src="./bundle.js"></script>
+    <div id="stage"><canvas id="game"></canvas></div><output id="perf-hud" hidden></output>
+    <div id="tip">V1.1 · 移动端性能优化</div>
+    <script src="./assets/manifest-v1.1.js"></script>
+    <script src="./bundle-v1.1.js"></script>
   </body>
 </html>
