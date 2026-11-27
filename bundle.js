@@ -1,9 +1,12 @@
-"use strict";
 (() => {
-  // src/core/types.ts
+  var __defProp = Object.defineProperty;
+  var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
+  var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
+
+  // core/types.ts
   var OVERLAP_UNITS = 2;
 
-  // src/core/board.ts
+  // core/board.ts
   function overlaps(a, b) {
     return Math.abs(a.x - b.x) < OVERLAP_UNITS && Math.abs(a.y - b.y) < OVERLAP_UNITS;
   }
@@ -51,7 +54,7 @@
     return { layers, coveredRatio: cards.length === 0 ? 0 : covered / cards.length, maxStack };
   }
 
-  // src/core/rng.ts
+  // core/rng.ts
   function hashString(input) {
     let h = 2166136261;
     for (let i = 0; i < input.length; i++) {
@@ -96,18 +99,22 @@
     return `${y}-${m}-${d}`;
   }
 
-  // src/core/engine.ts
+  // core/engine.ts
   var SLOT_CAPACITY = 7;
   var GameEngine = class {
     constructor(level, options = {}) {
-      this.slots = [];
-      this.stash = [];
-      this.items = { undo: 1, stash: 1, shuffle: 1 };
-      this.status = "playing";
-      this.history = [];
-      this.moves = 0;
-      this.startedAt = Date.now();
-      this.endedAt = null;
+      __publicField(this, "level");
+      __publicField(this, "alive");
+      __publicField(this, "slots", []);
+      __publicField(this, "stash", []);
+      __publicField(this, "items", { undo: 1, stash: 1, shuffle: 1 });
+      __publicField(this, "status", "playing");
+      __publicField(this, "history", []);
+      __publicField(this, "rng");
+      __publicField(this, "moves", 0);
+      __publicField(this, "startedAt", Date.now());
+      __publicField(this, "endedAt", null);
+      __publicField(this, "slotCapacity");
       var _a, _b;
       this.level = level;
       this.alive = level.cards.map((c) => ({ ...c }));
@@ -277,7 +284,7 @@
     }
   };
 
-  // src/core/generator.ts
+  // core/generator.ts
   var KIND_POOL = [
     "carrot",
     "apple",
@@ -305,7 +312,7 @@
     "milk"
   ];
   var DAILY_DEFAULTS = {
-    version: 1,
+    version: 2,
     targetCards: 216,
     maxKinds: 18,
     layers: 10,
@@ -398,11 +405,26 @@
       const fill = 0.55 + rng.next() * 0.4;
       const shape = layerShape(rng, layer, cols, rows, fill).map((p) => ({
         layer,
-        x: p.x + jitterX + (rng.next() < 0.15 ? 1 : 0),
-        y: p.y + jitterY + (rng.next() < 0.15 ? 1 : 0)
+        x: p.x + jitterX + (opt.version === 1 && rng.next() < 0.15 ? 1 : 0),
+        y: p.y + jitterY + (opt.version === 1 && rng.next() < 0.15 ? 1 : 0)
       }));
       positions.push(...shape.slice(0, per));
       if (positions.length >= target) break;
+    }
+    if (opt.version >= 2) {
+      const key = ({ layer, x, y }) => `${layer}:${x}:${y}`;
+      const used = new Set(positions.map(key));
+      for (let cell = 0; positions.length < target; cell++) {
+        const x = cell % cols * 2;
+        const y = Math.floor(cell / cols) * 2;
+        for (let layer = 0; layer < layers && positions.length < target; layer++) {
+          const candidate = { layer, x: x + (layer % 2 === 1 ? 1 : 0), y: y + (layer % 3 === 1 ? 1 : 0) };
+          if (used.has(key(candidate))) continue;
+          used.add(key(candidate));
+          positions.push(candidate);
+        }
+      }
+      return positions.slice(0, target);
     }
     let i = 0;
     while (positions.length < target) {
@@ -504,7 +526,7 @@
     return { meta, cards, kkinds: kinds.slice() };
   }
 
-  // src/core/save.ts
+  // core/save.ts
   var SAVE_VERSION = 1;
   function defaultSave(dateKey) {
     return {
@@ -530,7 +552,7 @@
   }
   var WebSave = class {
     constructor() {
-      this.key = "malege.save.v1";
+      __publicField(this, "key", "malege.save.v1");
     }
     load(dateKey) {
       var _a;
@@ -550,7 +572,7 @@
     }
   };
 
-  // src/content/copy.ts
+  // content/copy.ts
   var FAIL_LINES = [
     "\u7B2C\u4E00\u5173\u6559\u4F60\u517B\u9A6C\uFF0C\u7B2C\u4E8C\u5173\u8BA9\u4F60\u53D8\u6210\u725B\u9A6C\u3002",
     "\u9A6C\u90FD\u6CA1\u6025\uFF0C\u4F60\u600E\u4E48\u6025\u4E86\uFF1F",
@@ -608,7 +630,7 @@
     { id: "king", name: "\u8349\u539F\u9A6C\u738B", desc: "\u4E0D\u662F\u8C01\u90FD\u80FD\u5F53\uFF0C\u5F97\u5148\u8D62\u4E00\u6B21\u3002", color: "#C696AC", condition: { kind: "clearLevel2", value: 1 } }
   ];
 
-  // src/core/collection.ts
+  // core/collection.ts
   function horseStates(save) {
     return HORSES.map((h) => {
       const c = h.condition;
@@ -639,16 +661,16 @@
     return horseStates(save).filter((h) => h.unlocked).length;
   }
 
-  // src/app/audio.ts
+  // app/audio.ts
   var AudioKit = class {
     constructor() {
-      this.ctx = null;
-      this.master = null;
-      this.musicGain = null;
-      this.bgmTimer = null;
-      this.bgmStep = 0;
-      this.sfxOn = true;
-      this.musicOn = true;
+      __publicField(this, "ctx", null);
+      __publicField(this, "master", null);
+      __publicField(this, "musicGain", null);
+      __publicField(this, "bgmTimer", null);
+      __publicField(this, "bgmStep", 0);
+      __publicField(this, "sfxOn", true);
+      __publicField(this, "musicOn", true);
     }
     /** 必须在用户手势里调用一次；重复调用安全。 */
     unlock() {
@@ -774,7 +796,7 @@
     }
   };
 
-  // src/app/theme.ts
+  // app/theme.ts
   var THEME = {
     sky: "#8FD3F4",
     grass: "#7ECB6B",
@@ -833,7 +855,7 @@
     ctx.restore();
   }
 
-  // src/app/art.ts
+  // app/art.ts
   var TAU = Math.PI * 2;
   function ellipse(ctx, cx, cy, rx, ry, rot = 0) {
     ctx.beginPath();
@@ -1219,7 +1241,7 @@
     ctx.restore();
   }
 
-  // src/app/assets.ts
+  // app/assets.ts
   function loadImage(path) {
     return new Promise((resolve) => {
       try {
@@ -1234,14 +1256,14 @@
   }
   var AssetSet = class {
     constructor() {
-      this.cards = /* @__PURE__ */ new Map();
-      this.horses = /* @__PURE__ */ new Map();
-      this.uiImages = /* @__PURE__ */ new Map();
-      this.bgs = /* @__PURE__ */ new Map();
-      this.logoImg = null;
-      this.manifest = {};
+      __publicField(this, "cards", /* @__PURE__ */ new Map());
+      __publicField(this, "horses", /* @__PURE__ */ new Map());
+      __publicField(this, "uiImages", /* @__PURE__ */ new Map());
+      __publicField(this, "bgs", /* @__PURE__ */ new Map());
+      __publicField(this, "logoImg", null);
+      __publicField(this, "manifest", {});
       /** 是否来自用户素材包（决定是否显示 DEV 角标） */
-      this.fromUserPack = false;
+      __publicField(this, "fromUserPack", false);
     }
     async loadManifest(url) {
       var _a, _b, _c, _d;
@@ -1370,7 +1392,7 @@
     ctx.restore();
   }
 
-  // src/app/share.ts
+  // app/share.ts
   function drawPoster(ctx, w, h, data, assets) {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, THEME.sky);
@@ -1425,7 +1447,7 @@
     text(ctx, "\u6BCF\u5929\u4E00\u5F20\u65B0\u5730\u56FE \xB7 \u540C\u4E00\u5929\u6240\u6709\u4EBA\u4E00\u6837", w / 2, h * 0.9, 20, "rgba(58,46,39,0.55)");
   }
 
-  // src/app/motion.ts
+  // app/motion.ts
   function motionProfile(settings) {
     if (settings.reduceMotion) {
       return { decorations: false, flyMs: 90, shakePx: 0, comboToast: false };
@@ -1433,7 +1455,7 @@
     return { decorations: true, flyMs: 190, shakePx: 6, comboToast: true };
   }
 
-  // src/app/background.ts
+  // app/background.ts
   var PALETTE = {
     home: { sky: ["#8FD3F4", "#D8F1FA"], hillFar: "#8FCB7E", hillNear: "#6FBF5A", grass: ["#7ECB6B", "#4F9E45"], sun: "#FFE9A8" },
     field: { sky: ["#A7DDF5", "#E7F6FB"], hillFar: "#9BD28A", hillNear: "#79C766", grass: ["#86CF73", "#5EA84F"], sun: "#FFF0BE" },
@@ -1585,7 +1607,7 @@
     ctx.restore();
   }
 
-  // src/app/ui.ts
+  // app/ui.ts
   function drawNineSlice(ctx, img, x, y, w, h, inset) {
     const sw = img.width;
     const sh = img.height;
@@ -1673,7 +1695,7 @@
     return true;
   }
 
-  // src/app/app.ts
+  // app/app.ts
   var W = 750;
   var H = 1334;
   function makeLevel1(dateKey) {
@@ -1704,26 +1726,29 @@
   }
   var MaApp = class {
     constructor(canvas2) {
-      this.canvas = canvas2;
-      this.save = new WebSave();
-      this.screen = "home";
-      this.engine = null;
-      this.levelIndex = 1;
-      this.flying = [];
-      this.shakes = [];
-      this.toast = null;
-      this.combo = 0;
-      this.buttons = [];
-      this.board = { x: 0, y: 0, cardW: 64, minX: 0, minY: 0 };
-      this.startedAt = 0;
-      this.devMode = true;
-      this.raf = 0;
-      this.paused = false;
-      this.debugGridMode = false;
-      this.audio = new AudioKit();
-      this.assets = new AssetSet();
-      this.particles = [];
-      this.lastResult = null;
+      __publicField(this, "canvas", canvas2);
+      __publicField(this, "ctx");
+      __publicField(this, "save", new WebSave());
+      __publicField(this, "data");
+      __publicField(this, "screen", "home");
+      __publicField(this, "level");
+      __publicField(this, "engine", null);
+      __publicField(this, "levelIndex", 1);
+      __publicField(this, "flying", []);
+      __publicField(this, "shakes", []);
+      __publicField(this, "toast", null);
+      __publicField(this, "combo", 0);
+      __publicField(this, "buttons", []);
+      __publicField(this, "board", { x: 0, y: 0, cardW: 64, minX: 0, minY: 0 });
+      __publicField(this, "startedAt", 0);
+      __publicField(this, "devMode", true);
+      __publicField(this, "raf", 0);
+      __publicField(this, "paused", false);
+      __publicField(this, "debugGridMode", false);
+      __publicField(this, "audio", new AudioKit());
+      __publicField(this, "assets", new AssetSet());
+      __publicField(this, "particles", []);
+      __publicField(this, "lastResult", null);
       const ctx = canvas2.getContext("2d");
       if (!ctx) throw new Error("canvas 2d unavailable");
       this.ctx = ctx;
@@ -1765,10 +1790,11 @@
       return !!s && s.dateKey === this.data.dateKey && !!s.snap && s.snap.status === "playing" && s.snap.alive.length > 0;
     }
     resumeSession() {
+      var _a;
       const s = this.data.session;
       if (!(s == null ? void 0 : s.snap) || s.dateKey !== this.data.dateKey) return false;
       this.levelIndex = s.level === 2 ? 2 : 1;
-      this.level = this.levelIndex === 1 ? makeLevel1(this.data.dateKey) : generateLevel(this.data.dateKey, { targetCards: 216, layers: 10, maxKinds: 18 });
+      this.level = this.levelIndex === 1 ? makeLevel1(this.data.dateKey) : generateLevel(this.data.dateKey, { version: (_a = s.layoutVersion) != null ? _a : 1, targetCards: 216, layers: 10, maxKinds: 18 });
       this.engine = new GameEngine(this.level, { restore: s.snap });
       this.flying = [];
       this.shakes = [];
@@ -1785,7 +1811,7 @@
       if (snap.status !== "playing") {
         this.data.session = null;
       } else {
-        this.data.session = { dateKey: this.data.dateKey, level: this.levelIndex, snap };
+        this.data.session = { dateKey: this.data.dateKey, level: this.levelIndex, layoutVersion: this.level.meta.version, snap };
       }
       this.save.save(this.data);
     }
@@ -2451,7 +2477,7 @@
     }
   };
 
-  // src/main.ts
+  // main.ts
   var canvas = document.getElementById("game");
   if (!canvas) throw new Error("#game canvas not found");
   var app = new MaApp(canvas);
