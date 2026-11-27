@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover" />
+    <title>马了个马 · 试玩版</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        background: #16210f;
+        overflow: hidden;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #stage {
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #game {
+        display: block;
+        width: min(100vw, 56.25vh);
+        height: min(177.78vw, 100vh);
+        touch-action: none;
+        box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45);
+      }
+      #tip {
+        position: fixed;
+        left: 50%;
+        bottom: 8px;
+        transform: translateX(-50%);
+        color: rgba(255, 255, 255, 0.45);
+        font: 12px/1.6 "Microsoft YaHei", system-ui, sans-serif;
+        white-space: nowrap;
+        pointer-events: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="stage"><canvas id="game"></canvas></div>
+    <div id="tip">双击本文件即可游玩 · 原创美术素材 v3 已接入 · 双击即玩</div>
+    <script src="./assets/manifest.js"></script>
+    <script src="./bundle.js"></script>
+  </body>
+</html>

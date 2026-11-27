@@ -1,0 +1,63 @@
+{
+  "cardSize": 256,
+  "cards": {
+    "apple": "./assets/cards/apple.png",
+    "banana": "./assets/cards/banana.png",
+    "bell": "./assets/cards/bell.png",
+    "blueberry": "./assets/cards/blueberry.png",
+    "bucket": "./assets/cards/bucket.png",
+    "carrot": "./assets/cards/carrot.png",
+    "clover": "./assets/cards/clover.png",
+    "corn": "./assets/cards/corn.png",
+    "daisy": "./assets/cards/daisy.png",
+    "grape": "./assets/cards/grape.png",
+    "grass": "./assets/cards/grass.png",
+    "hat": "./assets/cards/hat.png",
+    "hay": "./assets/cards/hay.png",
+    "horseshoe": "./assets/cards/horseshoe.png",
+    "kiwi": "./assets/cards/kiwi.png",
+    "milk": "./assets/cards/milk.png",
+    "mushroom": "./assets/cards/mushroom.png",
+    "peach": "./assets/cards/peach.png",
+    "pumpkin": "./assets/cards/pumpkin.png",
+    "saddle": "./assets/cards/saddle.png",
+    "strawberry": "./assets/cards/strawberry.png",
+    "sunflower": "./assets/cards/sunflower.png",
+    "tomato": "./assets/cards/tomato.png",
+    "watermelon": "./assets/cards/watermelon.png"
+  },
+  "horses": {
+    "angry": "./assets/characters/angry.png",
+    "happy": "./assets/characters/happy.png",
+    "idle": "./assets/characters/idle.png",
+    "king": "./assets/characters/king.png",
+    "sleep": "./assets/characters/sleep.png",
+    "surprised": "./assets/characters/surprised.png"
+  },
+  "ui": {
+    "button_blue": "./assets/ui/button_blue.png",
+    "button_disabled": "./assets/ui/button_disabled.png",
+    "button_neutral": "./assets/ui/button_neutral.png",
+    "button_primary": "./assets/ui/button_primary.png",
+    "button_secondary": "./assets/ui/button_secondary.png",
+    "home": "./assets/ui/home.png",
+    "music": "./assets/ui/music.png",
+    "pause": "./assets/ui/pause.png",
+    "remove": "./assets/ui/remove.png",
+    "settings": "./assets/ui/settings.png",
+    "share": "./assets/ui/share.png",
+    "shuffle": "./assets/ui/shuffle.png",
+    "sound": "./assets/ui/sound.png",
+    "tile_blank": "./assets/ui/tile_blank.png",
+    "tray_7": "./assets/ui/tray_7.png",
+    "trophy": "./assets/ui/trophy.png",
+    "undo": "./assets/ui/undo.png"
+  },
+  "backgrounds": {
+    "failure": "./assets/backgrounds/failure.png",
+    "game": "./assets/backgrounds/game.png",
+    "home": "./assets/backgrounds/home.png",
+    "victory": "./assets/backgrounds/victory.png"
+  },
+  "logo": "./assets/logo.png"
+}
