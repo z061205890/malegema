@@ -2745,9 +2745,9 @@
         ctx.save();
         ctx.globalAlpha = 0.92 * k;
         ctx.fillStyle = "rgba(228,87,46,0.9)";
-        roundRect(ctx, W - 250, 252, 200, 62, 31);
+        roundRect(ctx, 34, 300, 200, 62, 31);
         ctx.fill();
-        text(ctx, `\u8FDE\u51FB \xD7${this.combo}`, W - 150, 283, 30, "#FFF7E8");
+        text(ctx, `\u8FDE\u51FB \xD7${this.combo}`, 134, 331, 30, "#FFF7E8");
         ctx.restore();
       }
       this.particles = this.particles.filter((p) => now - p.start < 620);
@@ -3118,12 +3118,13 @@
     }
     renderToast(ctx, now) {
       if (!this.toast || this.toast.until < now) return;
+      const cy = this.screen === "help" ? 320 : 236;
       ctx.save();
       ctx.globalAlpha = 0.92;
       ctx.fillStyle = "rgba(58,46,39,0.82)";
-      roundRect(ctx, W / 2 - 200, 220, 400, 76, 38);
+      roundRect(ctx, W / 2 - 200, cy - 38, 400, 76, 38);
       ctx.fill();
-      text(ctx, this.toast.msg, W / 2, 258, 30, "#FFF7E8");
+      text(ctx, this.toast.msg, W / 2, cy, 30, "#FFF7E8");
       ctx.restore();
     }
   };
